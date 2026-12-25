@@ -1,0 +1,764 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta http-equiv="Content-Security-Policy" data-luka-csp="1" content="default-src 'none'; img-src data:; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com data:; script-src 'sha256-Hu5EpbwMmcTbD7Ks2z2Dlpm3tARQ44Q8IgIpKiqLlzE='; connect-src 'none'; object-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'none';">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Tiep can Protein nieu Cham soc Ban dau VI</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Inter:ital,opsz,wght@0,14..32,400..800;1,14..32,400..700&display=swap');
+
+:root {
+    --font-sans: 'Inter', 'Segoe UI', Roboto, 'Noto Sans', Arial, sans-serif;
+    --font-mono: 'JetBrains Mono', Consolas, 'Courier New', monospace;
+    --page-width: 920px;
+    --page-pad-x: 42px;
+    --page-min-height: 800px;
+    --doc-canvas: #eef2f6;
+    --doc-paper: #ffffff;
+    --doc-surface: #f8fafc;
+    --doc-ink: #1e293b;
+    --doc-heading: #0f172a;
+    --doc-muted: #475569;
+    --doc-primary: #1f2937;
+    --doc-accent: #0369a1;
+    --doc-border: #cbd5e1;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+
+html { font-size: 18px; }
+
+body {
+    margin: 0;
+    padding: 28px 16px;
+    background-color: var(--doc-canvas);
+    color: var(--doc-ink);
+    font-family: var(--font-sans);
+    font-size: 1rem;
+    line-height: 1.58;
+    overflow-wrap: break-word;
+}
+
+.pdf-page {
+    width: 100%;
+    max-width: var(--page-width);
+    height: auto;
+    margin: 0 auto 28px;
+    padding: 40px var(--page-pad-x) 30px;
+    background-color: var(--doc-paper);
+    border: 1px solid #dbe2ea;
+    border-radius: 6px;
+    box-shadow: 0 4px 18px rgba(15, 23, 42, 0.08);
+    display: flex;
+    flex-direction: column;
+}
+@media screen { .pdf-page { min-height: var(--page-min-height); } }
+
+/* Broadside / rotated table page (Table 2 on page 3) */
+.pdf-page.page-landscape {
+    --page-width: 1300px;
+    --page-pad-x: 40px;
+    --page-min-height: 600px;
+}
+@media screen {
+    .pdf-page.page-landscape .table-wrapper > table { min-width: 1060px; }
+}
+
+h1, h2, h3, h4, h5, h6 {
+    color: var(--doc-heading);
+    line-height: 1.28;
+    margin-top: 1.05em;
+    margin-bottom: 0.45em;
+    break-after: avoid;
+    page-break-after: avoid;
+}
+h1 { font-size: 1.65rem; font-weight: 500; margin-top: 0; }
+h2 { font-size: 1.02rem; font-weight: 700; }
+h3 { font-size: 0.94rem; font-weight: 600; font-style: italic; }
+
+.pdf-page > :first-child { margin-top: 0; }
+p { margin: 0 0 0.72em; }
+
+/* Multi-column continuous flow for text-only bands */
+.multi-column-flow {
+    column-gap: 28px;
+    column-fill: balance;
+    orphans: 2;
+    widows: 2;
+    font-size: 0.92rem;
+    line-height: 1.56;
+    text-align: justify;
+}
+.cols-2 { columns: 2; }
+.multi-column-flow p { margin-bottom: 0.65em; text-indent: 1.2em; }
+.multi-column-flow p.no-indent,
+.multi-column-flow h2 + p,
+.multi-column-flow h3 + p { text-indent: 0; }
+.multi-column-flow h2 { margin-top: 0.9em; text-align: left; }
+.multi-column-flow h3 { margin-top: 0.75em; text-align: left; }
+
+/* Fixed 2-column grid for Page 4 (Box 1 & Box 2 anchored in columns) */
+.col-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    column-gap: 28px;
+    align-items: start;
+    font-size: 0.92rem;
+    line-height: 1.56;
+    text-align: justify;
+}
+.col-grid > * { min-width: 0; }
+.col-grid p { margin-bottom: 0.65em; text-indent: 1.2em; }
+.col-grid p.no-indent,
+.col-grid h2 + p,
+.col-grid h3 + p { text-indent: 0; }
+.col-grid h2, .col-grid h3 { text-align: left; }
+
+/* JABFM header / title block on Page 1 */
+.p1-authors {
+    font-size: 1rem;
+    font-style: italic;
+    color: var(--doc-heading);
+    margin: 0.35rem 0 0.9rem;
+}
+.p1-abstract {
+    border-top: 1.5px solid #334155;
+    border-bottom: 1.5px solid #334155;
+    padding: 14px 0;
+    margin: 0 0 22px;
+    font-size: 0.92rem;
+    font-weight: 700;
+    line-height: 1.5;
+    color: var(--doc-heading);
+    text-align: justify;
+}
+
+/* Academic Tables */
+.table-wrapper { width: 100%; overflow-x: auto; margin: 0.5rem 0 1rem; -webkit-overflow-scrolling: touch; }
+table { width: 100%; border-collapse: collapse; font-size: 0.86rem; line-height: 1.44; margin: 0.5rem 0; font-variant-numeric: tabular-nums; }
+.table-wrapper > table { margin: 0; }
+tr { break-inside: avoid; page-break-inside: avoid; }
+th, td { border: 1px solid var(--doc-border); padding: 7px 10px; text-align: left; vertical-align: top; }
+table.academic-table th, table.academic-table td { border-left: none; border-right: none; border-top: none; border-bottom: none; }
+table.academic-table thead th {
+    background: transparent;
+    border-top: 2px solid #0f172a;
+    border-bottom: 1px solid #0f172a;
+    font-weight: 600;
+    color: #0f172a;
+}
+table.academic-table tbody tr:last-child td { border-bottom: 1.5px solid #0f172a; }
+table.academic-table.row-rules tbody td { border-bottom: 1px solid #e2e8f0; }
+.table-caption {
+    font-size: 0.92rem;
+    font-weight: 700;
+    color: #0f172a;
+    margin: 0 0 6px;
+}
+.num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+
+/* Callout Boxes (Box 1 & Box 2 on Page 4) */
+.box-title {
+    font-size: 0.98rem;
+    font-weight: 700;
+    color: var(--doc-heading);
+    margin: 0 0 10px;
+    line-height: 1.3;
+    text-align: left;
+}
+.callout.journal-box {
+    border: 1.25px solid #475569;
+    border-left: 1.25px solid #475569;
+    background-color: #ffffff;
+    border-radius: 0;
+    padding: 14px 16px;
+    margin: 0 0 18px;
+    font-size: 0.88rem;
+    line-height: 1.5;
+    text-align: left;
+    break-inside: avoid;
+    page-break-inside: avoid;
+}
+.callout.journal-box p { margin: 0 0 0.5em; text-indent: 0; }
+.callout.journal-box p:last-child { margin-bottom: 0; }
+.callout.journal-box ul { margin: 0.35em 0 0; padding-left: 18px; }
+.callout.journal-box li { margin-bottom: 0.28em; }
+
+/* Figures & SVG */
+figure { margin: 0 auto 1.1rem; break-inside: avoid; page-break-inside: avoid; }
+img, svg { max-width: 100%; height: auto; display: block; margin: 0 auto; }
+figcaption {
+    font-size: 0.85rem;
+    color: var(--doc-heading);
+    line-height: 1.44;
+    margin-top: 0.55rem;
+    text-align: left;
+}
+
+/* Footnotes & Running Footer */
+.footnotes {
+    margin-top: 16px;
+    padding-top: 8px;
+    border-top: 1px solid #475569;
+    font-size: 0.78rem;
+    color: #334155;
+    line-height: 1.42;
+    text-align: left;
+}
+.footnotes p { margin: 2px 0; text-indent: 0; }
+
+.page-footer {
+    margin-top: auto;
+    padding-top: 8px;
+    border-top: 1.5px solid #0f172a;
+    font-size: 0.78rem;
+    color: #0f172a;
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 12px;
+}
+.page-footer-wrap { margin-top: 22px; }
+.page-footer .pf-left { display: flex; gap: 16px; align-items: baseline; }
+.page-footer .pf-right { display: flex; gap: 16px; align-items: baseline; flex-shrink: 0; white-space: nowrap; }
+
+/* References */
+ul.ref-list {
+    list-style: none;
+    padding-left: 0;
+    margin: 0.3rem 0 0;
+}
+ul.ref-list li {
+    padding-left: 1.7em;
+    text-indent: -1.7em;
+    margin-bottom: 0.42em;
+    overflow-wrap: anywhere;
+    font-size: 0.82rem;
+    line-height: 1.4;
+    text-align: left;
+}
+
+a { color: #0369a1; text-decoration: none; }
+a:hover { text-decoration: underline; }
+
+@media screen and (max-width: 780px) {
+    .pdf-page { padding: 24px 18px; }
+    .multi-column-flow.cols-2, .col-grid { columns: 1; grid-template-columns: 1fr; }
+}
+</style>
+</head>
+<body>
+
+<!-- ==================== PAGE 1 ==================== -->
+<section id="pdf-page-1" class="pdf-page" data-page="1">
+  <h1>Tiếp cận Protein niệu trong Chăm sóc Ban đầu</h1>
+  <div class="p1-authors">Amir Said Alizadeh Naderi, MD, và Robert F. Reilly, MD</div>
+
+  <div class="p1-abstract">
+    Protein niệu là một phát hiện thường gặp trong thực hành chăm sóc ban đầu. Phần lớn thanh thiếu niên được phát hiện protein niệu qua xét nghiệm tổng phân tích nước tiểu sàng lọc không mắc bệnh thận, và tình trạng protein niệu thường tự biến mất khi xét nghiệm lại. Ngược lại, protein niệu gợi ý bệnh thận ở bệnh nhân đái tháo đường, tăng huyết áp, bệnh thận nguyên phát hoặc các bệnh lý toàn thân khác. Việc định lượng protein niệu có thể được sử dụng theo thời gian để theo dõi hiệu quả điều trị bệnh lý nền. Trước nhiều bối cảnh lâm sàng khác nhau mà protein niệu có thể xảy ra, chúng tôi đề xuất một lưu đồ có thể giúp các bác sĩ lâm sàng phân biệt giữa nguyên nhân lành tính và nguyên nhân nghiêm trọng của protein niệu. (<em>J Am Board Fam Med</em> 2008;21:569–74.)
+  </div>
+
+  <div class="multi-column-flow cols-2">
+    <p class="no-indent">Vào thời kỳ mà việc quan sát nước tiểu (<em>uroscopy</em>) là công cụ chẩn đoán duy nhất đối với các bệnh lý thận, Hippocrates đã mô tả mối liên hệ giữa “bọt trên bề mặt nước tiểu” và bệnh thận.<sup>1</sup> Vào thế kỷ XVII, Frederick Dekkers mô tả cách các mẫu nước tiểu trở nên đóng cục giống bã đậu sau khi đun nóng và tiếp xúc với axit axetic, nhưng phải mất thêm 200 năm nữa cho đến khi Richard Bright gắn liền tình trạng protein niệu với bệnh thận.<sup>2,3</sup> Ngày nay, sự hiện diện của protein niệu được đánh giá thường quy và dễ dàng trong thực hành lâm sàng. Bài viết này cung cấp cái nhìn tổng quan về các nguyên nhân phổ biến nhất gây protein niệu ở người lớn, mô tả các phương pháp đánh giá protein niệu và đề xuất một hướng tiếp cận theo lưu đồ nhằm phân biệt nguyên nhân lành tính với nguyên nhân nghiêm trọng của protein niệu.</p>
+
+    <h2>Protein niệu</h2>
+    <p>Protein niệu là một phát hiện lâm sàng thường gặp trong thực hành chăm sóc ban đầu.<sup>4</sup> Thận khỏe mạnh bài tiết dưới 150 mg protein mỗi ngày, trong đó khoảng 20 mg là albumin. Mucoprotein Tamm-Horsfall do tế bào ống thận tiết ra cùng với các globulin miễn dịch chịu trách nhiệm cho phần còn lại của protein niệu sinh lý. Microalbumin niệu (albumin niệu vi lượng) được định nghĩa là lượng albumin bài tiết hằng ngày từ 30 đến 300 mg/ngày và là dấu ấn sớm, nhạy của bệnh thận do đái tháo đường.<sup>5–7</sup></p>
+    <p>Microalbumin niệu có liên quan đến việc tăng nguy cơ bệnh tim mạch ở cả bệnh nhân có và không có đái tháo đường và/hoặc tăng huyết áp.<sup>8–10</sup> Protein niệu đã được chứng minh là một yếu tố nguy cơ độc lập đối với sự tiến triển của bệnh thận chứ không chỉ đơn thuần là dấu ấn phản ánh rối loạn chức năng cầu thận.<sup>11</sup> Việc bài tiết trên 3,5 g protein mỗi ngày được gọi là protein niệu ngưỡng thận hư. Việc thảo luận về các cơ chế sinh lý bệnh của protein niệu nằm ngoài phạm vi của bài viết này (để biết thêm thông tin, hãy đọc bài tổng quan gần đây<sup>12</sup>). Bảng 1 tóm tắt các thuật ngữ mô tả những dạng protein niệu khác nhau.</p>
+
+    <h2>Phân loại Protein niệu</h2>
+    <p>Protein niệu có thể được phân thành 3 nhóm lớn: (1) protein niệu do tràn ngập (<em>overflow proteinuria</em>), (2) protein niệu do ống thận (<em>tubular proteinuria</em>), và (3) protein niệu do cầu thận (<em>glomerular proteinuria</em>).</p>
+
+    <h3>Protein niệu do tràn ngập</h3>
+    <p>Các protein có trọng lượng phân tử thấp được lọc qua cầu thận gần như được tái hấp thu hoàn toàn tại ống lượn gần. Trong các tình trạng tăng sản xuất và sau đó tăng lọc các protein trọng lượng phân tử thấp, lượng protein được lọc vượt quá khả năng tái hấp thu của ống thận, dẫn đến protein niệu. Trong bệnh đa u tủy xương, lượng lớn chuỗi nhẹ globulin miễn dịch được sản xuất và có thể phát hiện trong nước tiểu do khả năng tái hấp thu có giới hạn của ống lượn gần.</p>
+
+    <h3>Protein niệu do ống thận</h3>
+    <p>Các bệnh lý ống thận – mô kẽ (ví dụ: hội chứng Fanconi) có thể làm giảm khả năng tái hấp thu của ống lượn gần và gây ra protein niệu lên đến 2 g/ngày</p>
+  </div>
+
+  <div class="footnotes" style="max-width: 52%;">
+    <p><em>Bài viết này đã trải qua phản biện độc lập bên ngoài.</em></p>
+    <p><em>Nhận bài ngày 22/03/2007; chỉnh sửa ngày 14/04/2008; chấp nhận đăng ngày 17/04/2008.</em></p>
+    <p><em>Từ Khoa Nội, Trung tâm Y tế Tây Nam Đại học Texas tại Dallas (ASAN, RFR); Phân khoa Thận học, Hệ thống Chăm sóc Sức khỏe VA Bắc Texas, Dallas (RFR).</em></p>
+    <p><em>Nguồn tài trợ: không có.</em></p>
+    <p><em>Xung đột lợi ích: không có.</em></p>
+    <p><em>Tác giả liên hệ: Amir Said Alizadeh Naderi, MD, Department of Internal Medicine, The University of Texas Southwestern Medical Center at Dallas, 5323 Harry Hines Boulevard, Dallas, TX 75390-8837 (E-mail: <a href="mailto:Robert.Reilly2@va.gov">Robert.Reilly2@va.gov</a>).</em></p>
+  </div>
+
+  <div class="page-footer-wrap">
+    <div class="page-footer">
+      <div class="pf-left"><span>doi: <a href="https://doi.org/10.3122/jabfm.2008.06.070080" target="_blank" rel="noopener">10.3122/jabfm.2008.06.070080</a></span></div>
+      <div class="pf-right"><span>Tiếp cận Protein niệu trong Chăm sóc Ban đầu</span><strong>569</strong></div>
+    </div>
+  </div>
+</section>
+
+<!-- ==================== PAGE 2 ==================== -->
+<section id="pdf-page-2" class="pdf-page" data-page="2">
+  <div class="table-caption">Bảng 1. Thuật ngữ được sử dụng để mô tả Protein niệu</div>
+  <div class="table-wrapper" style="margin-bottom: 20px;">
+    <table class="academic-table">
+      <thead>
+        <tr>
+          <th style="width: 44%;"></th>
+          <th style="width: 34%; text-align: center;">Albumin niệu</th>
+          <th style="width: 22%; text-align: right;">Protein niệu</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>Protein niệu ngưỡng sinh lý</td>
+          <td style="text-align: center;">&lt;20 mg/ngày (15 μg/phút)</td>
+          <td class="num">&lt;150 mg/ngày</td>
+        </tr>
+        <tr>
+          <td>Microalbumin niệu</td>
+          <td style="text-align: center;">30–300 mg/ngày (20–200 μg/phút)</td>
+          <td class="num"></td>
+        </tr>
+        <tr>
+          <td>Macroalbumin niệu</td>
+          <td style="text-align: center;">&gt;300 mg/ngày (&gt;200 μg/phút)</td>
+          <td class="num"></td>
+        </tr>
+        <tr>
+          <td>Protein niệu ngưỡng thận hư</td>
+          <td style="text-align: center;"></td>
+          <td class="num">&gt;3,5 g/ngày</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="multi-column-flow cols-2">
+    <p class="no-indent">do suy giảm khả năng tái hấp thu albumin được lọc qua ống thận, cũng như mất các protein ống thận (β₂ microglobulin).</p>
+
+    <h3>Protein niệu do cầu thận</h3>
+    <p>Protein niệu do cầu thận là dấu ấn nhạy đối với bệnh lý cầu thận. Tình trạng này phát triển do tăng sự lọc các đại phân tử (ví dụ: albumin) qua thành mao mạch cầu thận (Bảng 2).</p>
+
+    <h2>Định lượng Protein niệu</h2>
+    <p>Protein niệu có thể được định lượng bằng nhiều phương pháp khác nhau. Xét nghiệm que thử nước tiểu, phân tích mẫu nước tiểu ngẫu nhiên, thu thập nước tiểu theo thời gian và xét nghiệm axit sulfosalicylic là các xét nghiệm thường được sử dụng nhất.</p>
+
+    <h3>Xét nghiệm que thử nước tiểu</h3>
+    <p>Xét nghiệm que thử nước tiểu được thực hiện thường quy trong thực hành lâm sàng. Đây là xét nghiệm ít tốn kém dùng để sàng lọc nhiều rối loạn khác nhau, bao gồm các bệnh lý tiết niệu, tiêu hóa, chuyển hóa và huyết học. Bên cạnh việc định lượng protein niệu, xét nghiệm que thử nước tiểu còn cung cấp thông tin có giá trị về các thông số khác như máu niệu, glucose, ceton, pH, tỷ trọng, esterase bạch cầu và nitrit. Que thử tiêu chuẩn đo nồng độ albumin trong nước tiểu thông qua phản ứng so màu giữa albumin và tetrabromophenol blue, tạo ra các sắc độ màu khác nhau tùy theo nồng độ albumin trong mẫu. Nếu nước tiểu loãng (tỷ trọng thấp), nồng độ albumin trong nước tiểu sẽ giảm xuống và đôi khi không được phát hiện bằng que thử. Hướng tiếp cận thận trọng nhất là lặp lại xét nghiệm và nếu dương tính thì thực hiện tỷ số protein/creatinin hoặc albumin/creatinin. Quan trọng là vì que thử chỉ đo albumin niệu nên các protein khác như chuỗi nhẹ globulin miễn dịch thải qua thận trong đa u tủy xương sẽ không được phát hiện. Que thử nước tiểu dương tính là một xét nghiệm sàng lọc hữu ích đối với protein niệu. Hạn chế của phương pháp này nằm ở khả năng định lượng chính xác và việc không phát hiện được chuỗi nhẹ globulin miễn dịch.</p>
+
+    <h3>Phân tích mẫu nước tiểu ngẫu nhiên</h3>
+    <p>Phân tích mẫu nước tiểu ngẫu nhiên tìm tỷ số protein/creatinin (UPCR) và tỷ số albumin/creatinin (UACR) hiện được ưu tiên hơn so với thu thập nước tiểu 24 giờ để định lượng protein niệu hằng ngày do sự thuận tiện hơn của việc lấy mẫu ngẫu nhiên. Phép đo UACR đã được chứng minh là hiệu quả tương đương với thu thập nước tiểu 24 giờ trong định lượng protein niệu (mức độ bằng chứng A).<sup>16–18</sup> UACR được dùng để đánh giá microalbumin niệu, trong khi UPCR có thể được sử dụng khi nghi ngờ protein niệu trên 300 mg/ngày. Mẫu nước tiểu đầu tiên vào buổi sáng là lựa chọn ưu tiên.</p>
+    <p>Quỹ Thận Quốc gia (National Kidney Foundation) khuyến cáo sàng lọc protein niệu hằng năm ở người mắc đái tháo đường bằng UACR trên mẫu nước tiểu ngẫu nhiên. Do lượng protein niệu trong mẫu ngẫu nhiên có thể dao động, một kết quả UACR dương tính cần được xác nhận lại (khi không có nhiễm trùng đường tiết niệu) bằng 2 mẫu nước tiểu đầu tiên buổi sáng bổ sung được thu thập trong vòng 3 đến 6 tháng tiếp theo (mức độ bằng chứng B).<sup>19</sup> Cần lưu ý rằng UACR là xét nghiệm sàng lọc nhạy hơn so với UPCR. UPCR ít tốn kém hơn đối với bệnh nhân đã xác lập protein niệu và có thể dùng theo dõi theo thời gian nhằm đánh giá hiệu quả điều trị giảm protein niệu.</p>
+    <p>Các bác sĩ lâm sàng cần lưu ý rằng độ chính xác của việc ước tính protein niệu từ mẫu nước tiểu ngẫu nhiên sẽ giảm xuống nếu lượng creatinin bài tiết khác biệt đáng kể so với mức 1 g/ngày. Do đó, tỷ số albumin/creatinin sẽ đánh giá thấp lượng protein bài tiết ở một người đàn ông cơ bắp có tốc độ bài tiết creatinin cao và sẽ đánh giá quá mức lượng protein bài tiết niệu ở một bệnh nhân suy kiệt có khối cơ thấp và bài tiết creatinin thấp.</p>
+
+    <h3>Thu thập nước tiểu 24 giờ</h3>
+    <p>Thu thập nước tiểu 24 giờ là xét nghiệm chính xác nhất để định lượng protein niệu và cũng được sử dụng cho phân tích nước tiểu định tính.<sup>20,21</sup> Tuy nhiên, xét nghiệm trở nên không chính xác khi gặp khó khăn trong việc thu thập nước tiểu. Để giảm thiểu sai sót trong khâu thu thập và xử lý mẫu, bệnh nhân cần được hướng dẫn chi tiết về cách thu thập nước tiểu 24 giờ.</p>
+  </div>
+
+  <div class="page-footer-wrap">
+    <div class="page-footer">
+      <div class="pf-left"><strong>570</strong><span>JABFM &nbsp; tháng 11–12 năm 2008 &nbsp; Tập 21 Số 6</span></div>
+      <div class="pf-right"><a href="http://www.jabfm.org" target="_blank" rel="noopener">http://www.jabfm.org</a></div>
+    </div>
+  </div>
+</section>
+
+<!-- ==================== PAGE 3 (LANDSCAPE BROAD-SIDE TABLE 2) ==================== -->
+<section id="pdf-page-3" class="pdf-page page-landscape" data-page="3">
+  <div class="table-caption">Bảng 2. Các nguyên nhân thường gặp gây Protein niệu do cầu thận</div>
+  <div class="table-wrapper">
+    <table class="academic-table row-rules" style="font-size: 0.84rem;">
+      <thead>
+        <tr>
+          <th style="width: 19%;">Nguyên nhân</th>
+          <th style="width: 28%;">Biểu hiện tại thận</th>
+          <th style="width: 26%;">Biểu hiện lâm sàng</th>
+          <th style="width: 27%;">Xét nghiệm / Hình ảnh học</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>Đái tháo đường týp 1 / týp 2</td>
+          <td>Từ microalbumin niệu đến protein niệu ngưỡng thận hư; nguyên nhân phổ biến nhất gây bệnh thận giai đoạn cuối tại Hoa Kỳ</td>
+          <td>Đa niệu, uống nhiều, tiểu đêm, sụt cân</td>
+          <td>Glucose huyết tương lúc đói ≥126 mg/dL (7,0 mmol/L)</td>
+        </tr>
+        <tr>
+          <td>Tăng huyết áp</td>
+          <td>Lượng protein bài tiết thường dưới 1 g/ngày<sup>13</sup></td>
+          <td>Thường không có triệu chứng (ngoại trừ cơn tăng huyết áp)</td>
+          <td>Bệnh võng mạc, phì đại thất trái (LVH), xơ vữa động mạch, thận nhỏ</td>
+        </tr>
+        <tr>
+          <td>Tiền sản giật</td>
+          <td>Hội chứng thận hư,* giảm GFR so với phụ nữ mang thai khỏe mạnh<sup>14</sup></td>
+          <td>Phù</td>
+          <td>Tăng huyết áp</td>
+        </tr>
+        <tr>
+          <td>Đa u tủy xương</td>
+          <td>SCr tăng ở 50% bệnh nhân<sup>15</sup>; không phát hiện protein niệu trên que thử; xét nghiệm axit sulfosalicylic và UPCR phát hiện được protein niệu</td>
+          <td>Xanh xao, bệnh rễ thần kinh, bệnh thần kinh ngoại biên, đau xương ở lưng hoặc ngực gặp ở 60% bệnh nhân<sup>27</sup></td>
+          <td>Protein đơn dòng trong huyết thanh và/hoặc điện di protein, tổn thương tiêu xương và gãy xương trên X-quang, tăng canxi máu</td>
+        </tr>
+        <tr>
+          <td>Bệnh lắng đọng chuỗi nhẹ</td>
+          <td>Thường liên quan nhất đến đa u tủy xương; trong các trường hợp hiếm gặp, xảy ra cùng u lympho</td>
+          <td>Liên quan đến tổn thương thận, tim hoặc gan</td>
+          <td>Lắng đọng chuỗi nhẹ kappa trong mô, bài tiết chuỗi nhẹ trong nước tiểu</td>
+        </tr>
+        <tr>
+          <td>Thoái hóa dạng tinh bột nguyên phát</td>
+          <td>Hội chứng thận hư có hoặc không kèm suy thận</td>
+          <td>Bệnh thần kinh ngoại biên, lưỡi to, gan to</td>
+          <td>Lắng đọng amyloid trên sinh thiết; bằng chứng rối loạn tăng sinh tương bào đơn dòng</td>
+        </tr>
+        <tr>
+          <td>Bệnh thận do HIV</td>
+          <td>Hội chứng viêm thận,<sup>†</sup> rối loạn chức năng thận tiến triển chậm</td>
+          <td>Phổ biến hơn ở bệnh nhân gốc Phi/Mỹ gốc Phi; hội chứng viêm thận</td>
+          <td>HIV dương tính, kích thước thận bình thường đến lớn</td>
+        </tr>
+        <tr>
+          <td>Bệnh thận IgA</td>
+          <td>Hội chứng viêm thận</td>
+          <td>Tiểu máu</td>
+          <td>Lắng đọng immunoglobulin A tại thận; cặn lắng nước tiểu hoạt động,<sup>‡</sup> giảm GFR</td>
+        </tr>
+        <tr>
+          <td>Bệnh cầu thận sang thương tối thiểu và viêm cầu thận màng</td>
+          <td>Hội chứng viêm thận</td>
+          <td>Phù, phù toàn thân, nước tiểu nhiều bọt</td>
+          <td>Tăng cholesterol máu, giảm albumin máu, protein niệu; hình ảnh sinh thiết thận chẩn đoán</td>
+        </tr>
+        <tr>
+          <td>Viêm cầu thận sau nhiễm liên cầu khuẩn</td>
+          <td>Từ tiểu máu vi thể đến hội chứng viêm thận cấp</td>
+          <td>Các đợt tiểu máu tái phát 1 đến 3 ngày sau nhiễm trùng đường hô hấp trên (URI)</td>
+          <td>Sinh thiết thận kèm miễn dịch huỳnh quang cho thấy lắng đọng immunoglobulin A</td>
+        </tr>
+        <tr>
+          <td>Các dạng viêm cầu thận hiếm gặp, các bệnh nhiễm trùng hoặc toàn thân khác</td>
+          <td>Tùy thuộc bệnh lý nền, bệnh nhân có thể có protein niệu kèm hoặc không kèm cặn lắng nước tiểu hoạt động (trụ hồng cầu, hồng cầu biến dạng)</td>
+          <td>Tùy thuộc bệnh lý nền</td>
+          <td>ANA, bổ thể C3 và C4, VDRL, huyết thanh học viêm gan, cryoglobulin</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="footnotes" style="border-top: none; margin-top: 6px; padding-top: 0;">
+    <p>*Hội chứng thận hư = protein niệu trên 3,5 g/ngày, giảm albumin máu, phù, tăng lipid máu, lipid niệu. <sup>†</sup>Hội chứng viêm thận = nước tiểu màu đỏ đến nâu, protein niệu (thường &lt;3,5 g/ngày, phù, tăng huyết áp và suy thận cấp). <sup>‡</sup>Cặn lắng nước tiểu hoạt động = trụ hồng cầu hoặc hồng cầu biến dạng.</p>
+    <p>RBC, hồng cầu; GFR, độ lọc cầu thận; ANA, kháng thể kháng nhân; HIV, virus gây suy giảm miễn dịch ở người; LVH, phì đại thất trái; SCr, creatinin huyết thanh; URI, nhiễm trùng đường hô hấp trên; VDRL, xét nghiệm Phòng thí nghiệm Nghiên cứu Bệnh hoa liễu.</p>
+  </div>
+
+  <div class="page-footer-wrap">
+    <div class="page-footer">
+      <div class="pf-left"><span>doi: <a href="https://doi.org/10.3122/jabfm.2008.06.070080" target="_blank" rel="noopener">10.3122/jabfm.2008.06.070080</a></span></div>
+      <div class="pf-right"><span>Tiếp cận Protein niệu trong Chăm sóc Ban đầu</span><strong>571</strong></div>
+    </div>
+  </div>
+</section>
+
+<!-- ==================== PAGE 4 ==================== -->
+<section id="pdf-page-4" class="pdf-page" data-page="4">
+  <div class="multi-column-flow cols-2">
+    <div style="break-inside: avoid; page-break-inside: avoid;">
+      <div class="box-title">Hộp 1. Hướng dẫn bệnh nhân thu thập nước tiểu 24 giờ</div>
+      <div class="callout journal-box">
+        <p style="text-indent: 1.2em;">Vào ngày đầu tiên thu thập, đi tiểu vào bồn cầu khi thức dậy vào buổi sáng. Sau đó, hứng toàn bộ nước tiểu vào bình chứa chuyên dụng trong 24 giờ tiếp theo. Vào ngày thứ hai, đi tiểu vào bình chứa khi thức dậy vào buổi sáng.</p>
+        <ul>
+          <li>Đậy kín nắp bình chứa.</li>
+          <li>Bảo quản mẫu trong tủ lạnh suốt thời gian thu thập.</li>
+          <li>Dán nhãn ghi rõ họ tên, ngày và giờ kết thúc thu thập lên bình chứa rồi mang đến cho nhân viên y tế.</li>
+        </ul>
+      </div>
+    </div>
+
+      <p>Việc thu thập nước tiểu theo thời gian thường không được thực hiện đúng cách. Để đánh giá tính đầy đủ của mẫu nước tiểu 24 giờ, tổng lượng creatinin niệu hằng ngày thường được dùng làm tiêu chuẩn. Ở bệnh nhân dưới 50 tuổi, khoảng creatinin niệu hằng ngày bình thường là 15 đến 20 mg/kg khối cơ nạc ở nữ giới và 20 đến 25 mg/kg khối cơ nạc ở nam giới. Ở người lớn tuổi, lượng creatinin sản xuất hằng ngày giảm xuống chủ yếu do giảm khối lượng cơ. Trong trường hợp này, việc tính tỷ số giữa độ thanh thải creatinin đo được qua nước tiểu 24 giờ và độ thanh thải creatinin ước tính từ mẫu huyết thanh có thể giúp đảm bảo việc thu thập đầy đủ. Tỷ số từ 0,9 đến 1,1 gợi ý mẫu nước tiểu 24 giờ đã được thu thập đầy đủ vì cả hai giá trị độ thanh thải ước tính và đo được gần như tương đương nhau.<sup>22</sup> Mặc dù trong nhiều trường hợp mẫu nước tiểu theo thời gian bị thu thập thiếu, phép đo UACR và UPCR từ mẫu nước tiểu này vẫn hữu ích và có thể chính xác hơn so với mẫu nước tiểu ngẫu nhiên.</p>
+
+      <h3>Xét nghiệm axit sulfosalicylic</h3>
+      <p>Xét nghiệm axit sulfosalicylic phát hiện được tất cả các loại protein trong nước tiểu. Đặc tính này khiến xét nghiệm axit sulfosalicylic hữu ích trong chẩn đoán đa u tủy xương, vốn đặc trưng bởi tình trạng bài tiết chuỗi nhẹ globulin miễn dịch qua nước tiểu (không phát hiện được bằng que thử nước tiểu). <em>Không nên</em> sử dụng xét nghiệm axit sulfosalicylic làm xét nghiệm sàng lọc vì phương pháp này không phát hiện được lượng nhỏ chuỗi nhẹ tự do đơn dòng. Trong trường hợp này, việc khảo sát mẫu nước tiểu 24 giờ bằng điện di và cố định miễn dịch có độ nhạy cao hơn.<sup>23</sup> Nhìn chung, xét nghiệm axit sulfosalicylic hiện không còn được sử dụng thường quy trong đánh giá protein niệu.</p>
+    <div style="break-inside: avoid; page-break-inside: avoid; break-before: column;">
+      <div class="box-title">Hộp 2. Thu thập nước tiểu 24 giờ trong chẩn đoán Protein niệu tư thế đứng</div>
+      <div class="callout journal-box">
+        <p style="text-indent: 1.2em;">Xét nghiệm đòi hỏi thu thập nước tiểu 24 giờ vào 2 bình khác nhau, có thể dán nhãn là “nước tiểu ban ngày” và “nước tiểu ban đêm”. Trong suốt thời gian thu thập, nước tiểu cần được bảo quản trong tủ lạnh. Mẫu nước tiểu đầu tiên vào buổi sáng được bỏ đi. Trong phần còn lại của ngày, toàn bộ nước tiểu được hứng vào bình nước tiểu ban ngày. Vào buổi tối, bệnh nhân cần nằm nghỉ khoảng 2 giờ trước khi đi ngủ. Ngay trước khi ngủ, bệnh nhân đi tiểu lần cuối trong ngày và đổ nước tiểu này vào bình nước tiểu ban ngày. Việc nằm nghỉ trước khi bắt đầu thu thập nước tiểu ban đêm giúp tránh làm lẫn nước tiểu ban đêm với nước tiểu được tạo ra vào ban ngày khi bệnh nhân ở tư thế đứng. Sáng hôm sau (8 giờ sau lần lấy mẫu cuối buổi tối), bệnh nhân hứng mẫu nước tiểu đầu tiên buổi sáng vào bình nước tiểu ban đêm. Sau đó mang cả hai bình nước tiểu đến phòng xét nghiệm.</p>
+      </div>
+    </div>
+
+      <h2>Protein niệu thoáng qua và Protein niệu tư thế đứng</h2>
+      <p>Bước đầu tiên trong đánh giá protein niệu là phân biệt giữa nguyên nhân lành tính và nguyên nhân nghiêm trọng. Ở thanh thiếu niên, protein niệu có thể bị kích phát bởi vận động gắng sức, sốt và thời tiết lạnh cực đoan.<sup>24,25</sup> Trong tất cả các trường hợp này, protein niệu sẽ tự biến mất sau khi loại bỏ yếu tố nguyên nhân, do đó không cần thực hiện các xét nghiệm tầm soát sâu rộng.<sup>26</sup></p>
+      <p>Có tới 5% thanh thiếu niên có thể mắc protein niệu tư thế đứng (<em>orthostatic/postural proteinuria</em>). Tình trạng lành tính này đặc trưng bởi sự gia tăng bài tiết protein khi ở tư thế đứng và trở về bình thường khi bệnh nhân nằm xuống. Theo kinh nghiệm lâm sàng, bệnh nhân protein niệu tư thế đứng bài tiết dưới 1 g protein trong 24 giờ ở tư thế đứng; tốc độ bài tiết protein hoàn toàn trở về bình thường khi nằm ngửa (&lt;50 mg trong 8 giờ). Tiên lượng dài hạn của thanh thiếu niên mắc protein niệu tư thế đứng rất tốt, ngay cả sau nhiều thập kỷ theo dõi.<sup>27</sup> Protein niệu tư thế đứng hiếm gặp ở người trên 30 tuổi. Người trẻ tuổi có protein niệu cần được bác sĩ chuyên khoa thận đánh giá nếu protein niệu vẫn tồn tại khi xét nghiệm lại, đặc biệt khi có tăng nồng độ creatinin huyết thanh hoặc kèm theo bất thường trong cặn lắng nước tiểu.</p>
+  </div>
+
+  <div class="page-footer-wrap">
+    <div class="page-footer">
+      <div class="pf-left"><strong>572</strong><span>JABFM &nbsp; tháng 11–12 năm 2008 &nbsp; Tập 21 Số 6</span></div>
+      <div class="pf-right"><a href="http://www.jabfm.org" target="_blank" rel="noopener">http://www.jabfm.org</a></div>
+    </div>
+  </div>
+</section>
+
+<!-- ==================== PAGE 5 ==================== -->
+<section id="pdf-page-5" class="pdf-page" data-page="5">
+  <figure style="width: 100%; max-width: 720px; margin: 0 auto 16px;">
+    <svg viewBox="0 0 680 790" width="680" height="790" role="img" aria-label="Lưu đồ tiếp cận chẩn đoán protein niệu">
+      <defs>
+        <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+          <path d="M 0 1 L 10 5 L 0 9 z" fill="#0f172a"/>
+        </marker>
+        <filter id="softshadow" x="-6%" y="-6%" width="116%" height="120%">
+          <feDropShadow dx="2" dy="2" stdDeviation="2" flood-color="#94a3b8" flood-opacity="0.45"/>
+        </filter>
+      </defs>
+
+      <!-- Connectors & Orthogonal Arrows -->
+      <!-- Top node -> fork negative/positive -->
+      <path d="M 240 62 L 240 80" stroke="#0f172a" stroke-width="1.5" fill="none"/>
+      <path d="M 88 80 L 392 80" stroke="#0f172a" stroke-width="1.5" fill="none"/>
+      <path d="M 88 80 L 88 106" stroke="#0f172a" stroke-width="1.5" fill="none" marker-end="url(#arrow)"/>
+      <path d="M 392 80 L 392 106" stroke="#0f172a" stroke-width="1.5" fill="none" marker-end="url(#arrow)"/>
+
+      <!-- Left branch (multiple myeloma) -->
+      <path d="M 88 164 L 88 202" stroke="#0f172a" stroke-width="1.5" fill="none" marker-end="url(#arrow)"/>
+      <path d="M 88 268 L 88 308" stroke="#0f172a" stroke-width="1.5" fill="none" marker-end="url(#arrow)"/>
+
+      <!-- Right branch (rule out UTI -> fork) -->
+      <path d="M 392 164 L 392 184" stroke="#0f172a" stroke-width="1.5" fill="none"/>
+      <path d="M 262 184 L 492 184" stroke="#0f172a" stroke-width="1.5" fill="none"/>
+      <path d="M 262 184 L 262 204" stroke="#0f172a" stroke-width="1.5" fill="none" marker-end="url(#arrow)"/>
+      <path d="M 492 184 L 492 204" stroke="#0f172a" stroke-width="1.5" fill="none" marker-end="url(#arrow)"/>
+
+      <!-- Only one dipstick positive -> no further workup -->
+      <path d="M 262 268 L 262 308" stroke="#0f172a" stroke-width="1.5" fill="none" marker-end="url(#arrow)"/>
+
+      <!-- More than one positive -> labs box -->
+      <path d="M 492 268 L 492 306" stroke="#0f172a" stroke-width="1.5" fill="none" marker-end="url(#arrow)"/>
+
+      <!-- Labs box -> fork normal/abnormal -->
+      <path d="M 492 414 L 492 440" stroke="#0f172a" stroke-width="1.5" fill="none"/>
+      <path d="M 294 440 L 570 440" stroke="#0f172a" stroke-width="1.5" fill="none"/>
+      <path d="M 294 440 L 294 464" stroke="#0f172a" stroke-width="1.5" fill="none" marker-end="url(#arrow)"/>
+      <path d="M 570 440 L 570 464" stroke="#0f172a" stroke-width="1.5" fill="none" marker-end="url(#arrow)"/>
+
+      <!-- Normal branch -> orthostatic test -> annual follow up -->
+      <path d="M 294 600 L 294 636" stroke="#0f172a" stroke-width="1.5" fill="none" marker-end="url(#arrow)"/>
+      <path d="M 294 696 L 294 724" stroke="#0f172a" stroke-width="1.5" fill="none" marker-end="url(#arrow)"/>
+
+      <!-- Abnormal branch -> refer to nephrologist -->
+      <path d="M 570 578 L 570 622" stroke="#0f172a" stroke-width="1.5" fill="none" marker-end="url(#arrow)"/>
+
+      <!-- Edge Labels -->
+      <text x="125" y="72" font-family="Inter, Arial, sans-serif" font-size="13" font-style="italic" fill="#0f172a" text-anchor="middle">âm tính</text>
+      <text x="355" y="72" font-family="Inter, Arial, sans-serif" font-size="13" font-style="italic" fill="#0f172a" text-anchor="middle">dương tính</text>
+      <text x="68" y="187" font-family="Inter, Arial, sans-serif" font-size="13" font-style="italic" fill="#0f172a" text-anchor="end">có</text>
+      <text x="68" y="292" font-family="Inter, Arial, sans-serif" font-size="13" font-style="italic" fill="#0f172a" text-anchor="end">dương tính</text>
+
+      <!-- Nodes -->
+      <!-- Node 1: Urine dipstick -->
+      <rect x="154" y="10" width="172" height="52" rx="14" ry="14" fill="#ffffff" stroke="#0f172a" stroke-width="1.4" filter="url(#softshadow)"/>
+      <text x="240" y="40" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="600" fill="#0f172a" text-anchor="middle">Que thử nước tiểu</text>
+
+      <!-- Node 2: Suspicion for multiple myeloma? -->
+      <rect x="14" y="108" width="148" height="56" rx="14" ry="14" fill="#ffffff" stroke="#0f172a" stroke-width="1.4" filter="url(#softshadow)"/>
+      <text x="88" y="132" font-family="Inter, Arial, sans-serif" font-size="13" fill="#0f172a" text-anchor="middle">Nghi ngờ đa u</text>
+      <text x="88" y="149" font-family="Inter, Arial, sans-serif" font-size="13" fill="#0f172a" text-anchor="middle">tủy xương?</text>
+
+      <!-- Node 3: SPEP UPEP IFE -->
+      <rect x="14" y="204" width="148" height="64" rx="14" ry="14" fill="#ffffff" stroke="#0f172a" stroke-width="1.4" filter="url(#softshadow)"/>
+      <text x="88" y="226" font-family="Inter, Arial, sans-serif" font-size="13" fill="#0f172a" text-anchor="middle">SPEP, UPEP,</text>
+      <text x="88" y="243" font-family="Inter, Arial, sans-serif" font-size="13" fill="#0f172a" text-anchor="middle">nước tiểu 24 giờ</text>
+      <text x="88" y="260" font-family="Inter, Arial, sans-serif" font-size="13" fill="#0f172a" text-anchor="middle">làm IFE</text>
+
+      <!-- Node 4: Workup for multiple myeloma -->
+      <rect x="14" y="310" width="148" height="58" rx="14" ry="14" fill="#ffffff" stroke="#0f172a" stroke-width="1.4" filter="url(#softshadow)"/>
+      <text x="88" y="335" font-family="Inter, Arial, sans-serif" font-size="13" fill="#0f172a" text-anchor="middle">Tầm soát chẩn đoán</text>
+      <text x="88" y="352" font-family="Inter, Arial, sans-serif" font-size="13" fill="#0f172a" text-anchor="middle">đa u tủy xương</text>
+
+      <!-- Node 5: Rule out UTI & repeat -->
+      <rect x="282" y="108" width="220" height="56" rx="14" ry="14" fill="#ffffff" stroke="#0f172a" stroke-width="1.4" filter="url(#softshadow)"/>
+      <text x="392" y="131" font-family="Inter, Arial, sans-serif" font-size="13" fill="#0f172a" text-anchor="middle">Loại trừ nhiễm trùng đường</text>
+      <text x="392" y="149" font-family="Inter, Arial, sans-serif" font-size="13" fill="#0f172a" text-anchor="middle">tiết niệu và lặp lại que thử 2 lần</text>
+
+      <!-- Node 6: Only one positive -->
+      <rect x="184" y="206" width="156" height="62" rx="14" ry="14" fill="#ffffff" stroke="#0f172a" stroke-width="1.4" filter="url(#softshadow)"/>
+      <text x="262" y="233" font-family="Inter, Arial, sans-serif" font-size="13" fill="#0f172a" text-anchor="middle">Chỉ một que thử</text>
+      <text x="262" y="251" font-family="Inter, Arial, sans-serif" font-size="13" fill="#0f172a" text-anchor="middle">dương tính</text>
+
+      <!-- Node 7: No further workup -->
+      <rect x="184" y="310" width="156" height="58" rx="14" ry="14" fill="#ffffff" stroke="#0f172a" stroke-width="1.4" filter="url(#softshadow)"/>
+      <text x="262" y="335" font-family="Inter, Arial, sans-serif" font-size="13" fill="#0f172a" text-anchor="middle">Không cần</text>
+      <text x="262" y="352" font-family="Inter, Arial, sans-serif" font-size="13" fill="#0f172a" text-anchor="middle">thăm dò thêm</text>
+
+      <!-- Node 8: More than one positive -->
+      <rect x="404" y="206" width="176" height="62" rx="14" ry="14" fill="#ffffff" stroke="#0f172a" stroke-width="1.4" filter="url(#softshadow)"/>
+      <text x="492" y="233" font-family="Inter, Arial, sans-serif" font-size="13" fill="#0f172a" text-anchor="middle">Nhiều hơn một que</text>
+      <text x="492" y="251" font-family="Inter, Arial, sans-serif" font-size="13" fill="#0f172a" text-anchor="middle">thử dương tính</text>
+
+      <!-- Node 9: Labs workup -->
+      <rect x="358" y="308" width="286" height="106" rx="14" ry="14" fill="#ffffff" stroke="#0f172a" stroke-width="1.4" filter="url(#softshadow)"/>
+      <text x="501" y="330" font-family="Inter, Arial, sans-serif" font-size="13" fill="#0f172a" text-anchor="middle">Điện giải đồ huyết thanh, CBC, BUN,</text>
+      <text x="501" y="348" font-family="Inter, Arial, sans-serif" font-size="13" fill="#0f172a" text-anchor="middle">creatinin huyết thanh, glucose lúc đói,</text>
+      <text x="501" y="366" font-family="Inter, Arial, sans-serif" font-size="13" fill="#0f172a" text-anchor="middle">tỷ số protein/creatinin niệu, albumin,</text>
+      <text x="501" y="384" font-family="Inter, Arial, sans-serif" font-size="13" fill="#0f172a" text-anchor="middle">tổng phân tích nước tiểu kèm cặn lắng,</text>
+      <text x="501" y="402" font-family="Inter, Arial, sans-serif" font-size="13" fill="#0f172a" text-anchor="middle">tính GFR ước tính theo công thức MDRD</text>
+
+      <!-- Node 10: Normal criteria -->
+      <rect x="148" y="466" width="292" height="134" rx="14" ry="14" fill="#ffffff" stroke="#0f172a" stroke-width="1.4" filter="url(#softshadow)"/>
+      <text x="294" y="489" font-family="Inter, Arial, sans-serif" font-size="13" fill="#0f172a" text-anchor="middle">GFR ước tính bình thường VÀ</text>
+      <text x="294" y="507" font-family="Inter, Arial, sans-serif" font-size="13" fill="#0f172a" text-anchor="middle">cặn lắng nước tiểu bình thường VÀ</text>
+      <text x="294" y="525" font-family="Inter, Arial, sans-serif" font-size="13" fill="#0f172a" text-anchor="middle">protein niệu &lt;1 g/ngày VÀ</text>
+      <text x="294" y="543" font-family="Inter, Arial, sans-serif" font-size="13" fill="#0f172a" text-anchor="middle">không đái tháo đường VÀ</text>
+      <text x="294" y="561" font-family="Inter, Arial, sans-serif" font-size="13" fill="#0f172a" text-anchor="middle">không tăng huyết áp VÀ tuổi &lt;30 VÀ</text>
+      <text x="294" y="579" font-family="Inter, Arial, sans-serif" font-size="13" fill="#0f172a" text-anchor="middle">không tiền sử gia đình bệnh thận mạn sớm</text>
+
+      <!-- Node 11: Abnormal criteria -->
+      <rect x="474" y="466" width="192" height="112" rx="14" ry="14" fill="#ffffff" stroke="#0f172a" stroke-width="1.4" filter="url(#softshadow)"/>
+      <text x="570" y="490" font-family="Inter, Arial, sans-serif" font-size="13" fill="#0f172a" text-anchor="middle">GFR ước tính &lt;90 mL/phút</text>
+      <text x="570" y="508" font-family="Inter, Arial, sans-serif" font-size="13" fill="#0f172a" text-anchor="middle">HOẶC cặn lắng hoạt động</text>
+      <text x="570" y="526" font-family="Inter, Arial, sans-serif" font-size="13" fill="#0f172a" text-anchor="middle">HOẶC protein niệu &gt;1 g/ngày</text>
+      <text x="570" y="544" font-family="Inter, Arial, sans-serif" font-size="13" fill="#0f172a" text-anchor="middle">HOẶC</text>
+      <text x="570" y="562" font-family="Inter, Arial, sans-serif" font-size="13" fill="#0f172a" text-anchor="middle">tuổi &gt;30</text>
+
+      <!-- Node 12: Test for orthostatic proteinuria -->
+      <rect x="196" y="638" width="196" height="58" rx="14" ry="14" fill="#ffffff" stroke="#0f172a" stroke-width="1.4" filter="url(#softshadow)"/>
+      <text x="294" y="663" font-family="Inter, Arial, sans-serif" font-size="13" fill="#0f172a" text-anchor="middle">Xét nghiệm tìm protein niệu</text>
+      <text x="294" y="681" font-family="Inter, Arial, sans-serif" font-size="13" fill="#0f172a" text-anchor="middle">tư thế đứng</text>
+
+      <!-- Node 13: Annual follow up -->
+      <rect x="206" y="726" width="176" height="52" rx="14" ry="14" fill="#ffffff" stroke="#0f172a" stroke-width="1.4" filter="url(#softshadow)"/>
+      <text x="294" y="757" font-family="Inter, Arial, sans-serif" font-size="13" fill="#0f172a" text-anchor="middle">Theo dõi hằng năm</text>
+
+      <!-- Node 14: Refer to nephrologist -->
+      <rect x="466" y="624" width="208" height="84" rx="14" ry="14" fill="#ffffff" stroke="#0f172a" stroke-width="1.4" filter="url(#softshadow)"/>
+      <text x="570" y="650" font-family="Inter, Arial, sans-serif" font-size="13" fill="#0f172a" text-anchor="middle">Chuyển khám chuyên khoa</text>
+      <text x="570" y="668" font-family="Inter, Arial, sans-serif" font-size="13" fill="#0f172a" text-anchor="middle">thận để thăm dò thêm,</text>
+      <text x="570" y="686" font-family="Inter, Arial, sans-serif" font-size="13" fill="#0f172a" text-anchor="middle">kể cả khả năng sinh thiết thận</text>
+    </svg>
+    <figcaption><strong>Hình 1. Hướng tiếp cận protein niệu theo lưu đồ.</strong> SPEP, điện di protein huyết thanh; UPEP, điện di protein nước tiểu; IFE, điện di cố định miễn dịch; GFR, độ lọc cầu thận; MDRD, phương trình Điều chỉnh Chế độ ăn trong Bệnh thận.</figcaption>
+  </figure>
+
+  <div class="multi-column-flow cols-2">
+    <p class="no-indent">Tiêu chuẩn vàng để đánh giá protein niệu tư thế đứng là thu thập mẫu nước tiểu 24 giờ.</p>
+    <p>Ngoài ra, một chỉ số UPCR bình thường &lt;0,15 mg/mg trên mẫu nước tiểu đầu tiên buổi sáng kết hợp với tỷ số protein/creatinin toàn phần tăng</p>
+  </div>
+
+  <div class="page-footer-wrap">
+    <div class="page-footer">
+      <div class="pf-left"><span>doi: <a href="https://doi.org/10.3122/jabfm.2008.06.070080" target="_blank" rel="noopener">10.3122/jabfm.2008.06.070080</a></span></div>
+      <div class="pf-right"><span>Tiếp cận Protein niệu trong Chăm sóc Ban đầu</span><strong>573</strong></div>
+    </div>
+  </div>
+</section>
+
+<!-- ==================== PAGE 6 ==================== -->
+<section id="pdf-page-6" class="pdf-page" data-page="6">
+  <div class="multi-column-flow cols-2">
+    <p class="no-indent">trên 0,15 mg/mg trên mẫu nước tiểu ngẫu nhiên thứ hai ở tư thế đứng gợi ý protein niệu tư thế đứng.</p>
+
+    <h2>Kết luận</h2>
+    <p>Protein niệu là một chẩn đoán thường gặp trong thực hành chăm sóc ban đầu. Việc áp dụng lưu đồ được đề xuất trong bài viết này (Hình 1) có thể giúp bác sĩ lâm sàng phân biệt giữa nguyên nhân lành tính và nguyên nhân nghiêm trọng của protein niệu. Các bác sĩ cần lưu ý rằng mặc dù bệnh nhân đái tháo đường và/hoặc tăng huyết áp thường xuất hiện protein niệu trong bối cảnh bệnh lý nền của họ, tình trạng protein niệu vẫn có thể phát sinh do một bệnh lý thứ hai. Vì vậy, tất cả người lớn cũng nên được khảo sát cặn lắng nước tiểu và điện di protein nước tiểu để loại trừ protein niệu Bence Jones. Sự hiện diện của protein niệu chưa rõ nguyên nhân hoặc cặn lắng nước tiểu hoạt động gợi ý hội chứng viêm thận đòi hỏi phải hội chẩn chuyên khoa thận.</p>
+
+    <h2>Tài liệu tham khảo</h2>
+    <ul class="ref-list">
+      <li>1. Adams F. The genuine works of Hippocrates, vol 2. London: C &amp; J Adlars Printers; 1849.</li>
+      <li>2. Bright R. Cases and observations, illustrative of renal disease accompanied with the secretion of albuminous urine. <em>London Medical Gazette</em> 1835;72–74.</li>
+      <li>3. Cameron JS. Milk or albumin? The history of proteinuria before Richard Bright. <em>Nephrol Dial Transplant</em> 2003;18:1281–5.</li>
+      <li>4. Carroll MF, Temte JL. Proteinuria in adults: a diagnostic approach. <em>Am Fam Physician</em> 2000;62:1333–40.</li>
+      <li>5. Remuzzi G, Schieppati A, Ruggenenti P. Clinical practice. Nephropathy in patients with type 2 diabetes. <em>N Engl J Med</em> 2002;346:1145–51.</li>
+      <li>6. Viberti GC, Hill RD, Jarrett RJ, Argyropoulos A, Mahmud U, Keen H. Microalbuminuria as a predictor of clinical nephropathy in insulin-dependent diabetes mellitus. <em>Lancet</em> 1982;1:1430–2.</li>
+      <li>7. Parvanova AI, Trevisan R, Iliev IP, et al. Insulin resistance and microalbuminuria: a cross-sectional, case-control study of 158 patients with type 2 diabetes and different degrees of urinary albumin excretion. <em>Diabetes</em> 2006;55:1456–62.</li>
+      <li>8. Gerstein HC, Mann JF, Yi Q, et al. Albuminuria and risk of cardiovascular events, death, and heart failure in diabetic and nondiabetic individuals. <em>JAMA</em> 2001;286:421–6.</li>
+      <li>9. Wachtell K, Ibsen H, Olsen MH, et al. Albuminuria and cardiovascular risk in hypertensive patients with left ventricular hypertrophy: the LIFE study. <em>Ann Intern Med</em> 2003;139:901–6.</li>
+      <li>10. Hillege HL, Fidler V, Diercks GF, et al. Urinary albumin excretion predicts cardiovascular and noncardiovascular mortality in general population. <em>Circulation</em> 2002;106:1777–82.</li>
+      <li>11. Burton C, Harris KP. The role of proteinuria in the progression of chronic renal failure. <em>Am J Kidney Dis</em> 1996;27:765–75.</li>
+      <li>12. Tryggvason K, Patrakka J and Wartiovaara J. Hereditary proteinuria syndromes and mechanisms of proteinuria. <em>N Engl J Med</em> 2006;354:1387–401.</li>
+      <li>13. Harvey JM, Howie AJ, Lee SJ, et al. Renal biopsy findings in hypertensive patients with proteinuria. <em>Lancet</em> 1992;340:1435–6.</li>
+      <li>14. Waugh JJ, Clark TJ, Divakaran TG, Khan KS, Kilby MD. Accuracy of urinalysis dipstick techniques in predicting significant proteinuria in pregnancy. <em>Obstet Gynecol</em> 2004;103:769–77.</li>
+      <li>15. Kyle RA, Gertz MA, Witzig TE, et al. Review of 1027 patients with newly diagnosed multiple myeloma. <em>Mayo Clin Proc</em> 2003;78:21–33.</li>
+      <li>16. Ginsberg JM, Chang BS, Matarese RA, Garella S. Use of single voided urine samples to estimate quantitative proteinuria. <em>N Engl J Med</em> 1983;309:1543–6.</li>
+      <li>17. Schwab SJ, Christensen RL, Dougherty K, Klahr S. Quantitation of proteinuria by the use of protein-to-creatinine ratios in single urine samples. <em>Arch Intern Med</em> 1987;147:943–4.</li>
+      <li>18. Chitalia VC, Kothari J, Wells EJ, et al. Cost-benefit analysis and prediction of 24-hour proteinuria from the spot urine protein-creatinine ratio. <em>Clin Nephrol</em> 2001;55:436–47.</li>
+      <li>19. KDOQI Clinical Practice Guidelines and Clinical Practice Recommendations for Diabetes and Chronic Kidney Disease. <em>Am J Kidney Dis</em> 2007;49:S12–154.</li>
+      <li>20. Bazzi C, Petrini C, Rizza V, Arrigo G, Beltrame A, D’Amico G. Characterization of proteinuria in primary glomerulonephritides. SDS-PAGE patterns: clinical significance and prognostic value of low molecular weight (“tubular”) proteins. <em>Am J Kidney Dis</em> 1997;29:27–35.</li>
+      <li>21. Reichert LJ, Koene RA, Wetzels JF. Urinary excretion of beta 2-microglobulin predicts renal outcome in patients with idiopathic membranous nephropathy. <em>J Am Soc Nephrol</em> 1995;6:1666–9.</li>
+      <li>22. Wilmer WA, Rovin BH, Hebert CJ, Rao SV, Kumor K, Hebert LA. Management of glomerular proteinuria: a commentary. <em>J Am Soc Nephrol</em> 2003;14:3217–32.</li>
+      <li>23. Keren DF. Procedures for the evaluation of monoclonal immunoglobulins. <em>Arch Pathol Lab Med</em> 1999;123:126–32.</li>
+      <li>24. Poortmans JR. Postexercise proteinuria in humans. Facts and mechanisms. <em>JAMA</em> 1985;253:236–40.</li>
+      <li>25. Houser MT, Jahn MF, Kobayashi A, Walburn J. Assessment of urinary protein excretion in the adolescent: effect of body position and exercise. <em>J Pediatr</em> 1986;109:556–61.</li>
+      <li>26. Robinson RR. Isolated proteinuria in asymptomatic patients. <em>Kidney Int</em> 1980;18:395–406.</li>
+      <li>27. Rytand DA, Spreiter S. Prognosis in postural (orthostatic) proteinuria: forty to fifty-year follow-up of 6 patients after diagnosis by Thomas Addis. <em>N Engl J Med</em> 1981;305:618–21.</li>
+    </ul>
+  </div>
+
+  <div class="page-footer-wrap">
+    <div class="page-footer">
+      <div class="pf-left"><strong>574</strong><span>JABFM &nbsp; tháng 11–12 năm 2008 &nbsp; Tập 21 Số 6</span></div>
+      <div class="pf-right"><a href="http://www.jabfm.org" target="_blank" rel="noopener">http://www.jabfm.org</a></div>
+    </div>
+  </div>
+</section>
+
+<script data-luka-print-fit="1">
+(function () {
+    var SLACK = 12;
+    var sizes = {};
+    function px(v) { var n = parseFloat(v); return isFinite(n) && n > 0 ? n : 0; }
+    function fit() {
+        if (window.matchMedia && window.matchMedia('print').matches) return;
+        var pages = document.querySelectorAll('section.pdf-page');
+        if (!pages.length) return;
+        var css = '@media print {\n' +
+            'html, body { margin: 0 !important; padding: 0 !important; background: none !important; }\n' +
+            '.pdf-page { margin: 0 !important; border: none !important; border-radius: 0 !important; ' +
+            'box-shadow: none !important; }\n' +
+            '* { -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }\n';
+        var pageRules = '';
+        for (var i = 0; i < pages.length; i++) {
+            var s = pages[i], name = 'luka-fit-' + (i + 1), r = s.getBoundingClientRect();
+            var cs = getComputedStyle(s);
+            var full = px(cs.getPropertyValue('--page-width')) || px(cs.maxWidth);
+            if (!(full && r.width < full - 1) && r.width > 0) {
+                sizes[name] = [Math.ceil(r.width), Math.ceil(r.height)];
+            }
+            var size = sizes[name];
+            if (size) {
+                pageRules += '@page ' + name + ' { size: ' + size[0] + 'px ' + (size[1] + SLACK) +
+                    'px; margin: 0; }\n';
+                css += 'section.pdf-page[data-luka-page="' + name + '"] { min-height: ' + (size[1] + SLACK - 2) +
+                    'px !important; }\n';
+            } else {
+                var w = Math.ceil(full || r.width);
+                var ratio = w > 1100 ? 0.7071 : 1.4142;
+                pageRules += '@page ' + name + ' { size: ' + w + 'px ' + Math.round(w * ratio) +
+                    'px; margin: 0; }\n';
+            }
+            s.setAttribute('data-luka-page', name);
+            s.style.setProperty('page', name);
+            s.style.setProperty('break-after', 'page');
+        }
+        var st = document.getElementById('luka-print-fit-pages');
+        if (!st) {
+            st = document.createElement('style');
+            st.id = 'luka-print-fit-pages';
+            document.head.appendChild(st);
+        }
+        st.textContent = pageRules + css + '}\n';
+    }
+    function later(ms) { return new Promise(function (done) { setTimeout(done, ms); }); }
+    function settle() {
+        var mj = window.MathJax && window.MathJax.startup && window.MathJax.startup.promise;
+        var fonts = document.fonts ? document.fonts.ready : null;
+        return Promise.all([Promise.resolve(fonts), Promise.resolve(mj)]).then(fit, fit);
+    }
+    var timer = null;
+    window.addEventListener('resize', function () {
+        clearTimeout(timer);
+        timer = setTimeout(fit, 200);
+    });
+    window.addEventListener('beforeprint', fit);
+    window.addEventListener('load', function () {
+        settle().then(function () { return later(1000); }).then(fit)
+            .then(function () { return later(3000); }).then(fit);
+    });
+    fit();
+})();
+</script>
+</body>
+</html>
